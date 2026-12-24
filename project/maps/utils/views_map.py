@@ -1,8 +1,8 @@
 import contextlib
+import json
 import zlib
 from datetime import datetime
 
-import orjson
 from django.conf import settings
 from django.core.cache import cache
 
@@ -77,9 +77,9 @@ def create_geo_json(trip):
     tracks = (
         models.Track.objects.filter(trip=trip).order_by("date").select_related("stats")
     )
-    return orjson.dumps(
-        create_geo_dict(tracks), option=orjson.OPT_PASSTHROUGH_DATETIME
-    ).decode("utf-8")
+    return json.dumps(
+        create_geo_dict(tracks), ensure_ascii=False, separators=(",", ":")
+    )
 
 
 def set_cache(trip, cache_key=None, cache_timeout=None):
